@@ -2,8 +2,11 @@
 
 Public videos only. Only download content you own or have permission for.
 """
+import base64
 import json
+import os
 import shutil
+import tempfile
 from urllib.parse import urlparse
 
 import yt_dlp
@@ -66,6 +69,18 @@ def _opts(**extra):
         opts["js_runtimes"] = {"deno": {"path": deno_bin}}
     elif shutil.which("node"):
         opts["js_runtimes"] = {"node": {}}
+    # Optional: COOKIES_B64 env var (base64 cookies.txt) for sites that
+    # block datacenter IPs (e.g. YouTube on Vercel). Set it in Vercel env
+    # vars yourself; never share cookies in chat.
+    cookies_b64 = os.getenv("COOKIES_B64")
+    if cookies_b64:
+        try:
+            path = os.path.join(tempfile.gettempdir(), "vd-cookies.txt")
+            with open(path, "wb") as fh:
+                fh.write(base64.b64decode(cookies_b64))
+            opts["cookiefile"] = path
+        except Exception:
+            pass
     try:
         from yt_dlp.networking.impersonate import ImpersonateTarget
         opts["impersonate"] = ImpersonateTarget("chrome")

@@ -8,7 +8,7 @@ import * as Clipboard from 'expo-clipboard';
 
 // ⚠️ Deploy කරපු server එකේ URL එක මෙතන දාන්න (අගට / නැතුව)
 // Example: 'https://video-downloader.onrender.com'
-const API_BASE = 'https://YOUR-SERVER-URL';
+const API_BASE = 'https://video-downloader-lilac-ten.vercel.app';
 
 export default function App() {
   const [url, setUrl] = useState('');

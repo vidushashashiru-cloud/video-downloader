@@ -60,3 +60,15 @@ docker compose up --build
 - `GET /api/download?url=...&quality=720` — MP4 file එක
   (`quality`: 144/240/360/480/720/1080/1440/2160/best/audio)
 - `GET /api/health`
+
+## Live
+
+- Website: https://video-downloader-lilac-ten.vercel.app
+- GitHub: https://github.com/vidushashashiru-cloud/video-downloader
+
+සටහන: YouTube එක Vercel එකේ datacenter IP එක block කරන නිසා ("Sign in to
+confirm you're not a bot") YouTube links Vercel එකේ fail වෙන්න පුළුවන්.
+TikTok වැඩ කරනවා test කරලා තියෙනවා. YouTube ඕනේ නම්: (1) Docker backend
+එක තමන්ගේ computer/VPS එකේ run කරන්න, නැත්නම් (2) තමන්ගේ browser එකෙන්
+export කරපු cookies.txt එක base64 කරලා Vercel env var `COOKIES_B64` එකට
+දාන්න (cookies කාටවත් share කරන්න එපා).

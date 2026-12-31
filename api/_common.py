@@ -118,7 +118,7 @@ def qualities_of(data):
     sides = sorted(sides)
     out = []
     for cap in QUALITY_HEIGHTS:
-        if sides and cap <= max(sides):
+        if sides and min(sides) <= cap <= max(sides):
             actual = max(x for x in sides if x <= cap)
             if not out or out[-1]["height"] != actual:
                 out.append({"height": actual, "label": f"{actual}p"})

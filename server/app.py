@@ -129,7 +129,7 @@ def info(body: InfoRequest, request: Request):
     })
     qualities = []
     for h in QUALITY_HEIGHTS:
-        if heights and h <= max(heights):
+        if heights and min(heights) <= h <= max(heights):
             # actual height delivered = largest available height <= requested
             actual = max(x for x in heights if x <= h)
             if not qualities or qualities[-1]["height"] != actual:

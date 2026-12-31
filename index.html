@@ -127,7 +127,8 @@ function renderHistory(){
 renderHistory();
 
 $('go').onclick = async () => {
-  const url = $('url').value.trim();
+  const url = ($('url').value.match(/https?:\/\/\S+/) || [''])[0].replace(/[).,]+$/,'');
+  if(url) $('url').value = url;
   showMsg(''); $('result').style.display = 'none';
   if(!url) return showMsg('මුලින්ම video link එක paste කරන්න.');
   if(!platformOf(url)) return showMsg('YouTube, Facebook, TikTok හෝ Instagram link එකක් දාන්න.');
@@ -137,7 +138,7 @@ $('go').onclick = async () => {
   try{
     const res = await fetch(API + '/api/info', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
     const data = await res.json().catch(() => ({}));
-    if(!res.ok) throw new Error(data.detail || 'Video එක කියවන්න බැරි වුණා.');
+    if(!res.ok) throw new Error((data.detail || 'Video එක කියවන්න බැරි වුණා.') + (platformOf(url)==='YouTube' ? ' YouTube එක cloud server එක block කරනවා — TikTok/Facebook/Instagram link එකක් try කරන්න, නැත්නම් mobile app එකේ Local mode එක use කරන්න.' : ''));
     $('thumb').src = data.thumbnail || '';
     $('thumb').style.display = data.thumbnail ? 'block' : 'none';
     $('title').textContent = data.title;
@@ -157,6 +158,7 @@ $('go').onclick = async () => {
   }catch(e){ showMsg(e.message); }
   finally{ $('go').disabled = false; $('go').textContent = '🔍 Video එක බලන්න / Get Video'; }
 };
+$('url').addEventListener('paste', () => setTimeout(() => { markPlatform(); if($('rights').checked) $('go').click(); }, 50));
 $('url').addEventListener('keydown', e => { if(e.key === 'Enter') $('go').click(); });
 
 // Share-target / deep link: ?url=... or ?text=...

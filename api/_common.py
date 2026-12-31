@@ -5,6 +5,7 @@ Public videos only. Only download content you own or have permission for.
 import base64
 import json
 import os
+import re
 import shutil
 import tempfile
 from urllib.parse import urlparse
@@ -29,6 +30,10 @@ class ApiError(Exception):
 
 def validate_url(url):
     url = (url or "").strip()
+    # Share/copy text often includes a title before the link — pull the URL out.
+    match = re.search(r"https?://\S+", url)
+    if match:
+        url = match.group(0).rstrip(').,')
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower().removeprefix("www.").removeprefix("m.")
     if parsed.scheme not in ("http", "https") or not host:

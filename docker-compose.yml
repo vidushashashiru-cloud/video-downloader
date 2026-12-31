@@ -1,0 +1,8 @@
+services:
+  video-downloader:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MAX_DURATION_SECONDS=7200
+    restart: unless-stopped

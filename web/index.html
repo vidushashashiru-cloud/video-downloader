@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video Downloader — YouTube · Facebook · TikTok · Instagram</title>
+<meta name="description" content="Paste a YouTube, Facebook, TikTok or Instagram video link and download it in the quality you choose.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{--bg:#0f0a1e;--card:#1c1433;--card2:#251a45;--text:#f4f1ff;--muted:#b7abdc;--accent:#8b5cf6;--accent2:#ec4899;--ok:#34d399;--err:#f87171}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#3b1d7a,var(--bg));color:var(--text);min-height:100vh}
+  main{max-width:720px;margin:0 auto;padding:28px 16px 48px}
+  h1{font-size:clamp(28px,6vw,42px);margin:8px 0 4px;text-align:center}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{text-align:center;color:var(--muted);margin:0 0 20px}
+  .platforms{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .chip{padding:6px 14px;border-radius:999px;background:var(--card2);border:1px solid #3d2c6e;font-size:14px}
+  .chip.on{border-color:var(--accent);background:#3b2570}
+  .card{background:var(--card);border:1px solid #33255e;border-radius:18px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .row{display:flex;gap:8px}
+  input[type=url]{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid #453172;background:#120b26;color:var(--text);font-size:16px}
+  button{cursor:pointer;border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  button.ghost{background:var(--card2);border:1px solid #453172}
+  button:disabled{opacity:.55;cursor:wait}
+  .rights{display:flex;gap:10px;align-items:flex-start;margin-top:14px;color:var(--muted);font-size:14px}
+  .rights input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+  #result{margin-top:18px;display:none}
+  #result img{width:100%;border-radius:14px;aspect-ratio:16/9;object-fit:cover;background:#000}
+  #title{font-size:18px;margin:12px 0 2px}
+  #meta{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .qualities{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .q{background:var(--card2);border:1px solid #453172;border-radius:14px;padding:14px;text-align:center;text-decoration:none;color:var(--text)}
+  .q b{display:block;font-size:20px}.q span{color:var(--muted);font-size:13px}
+  .q:hover{border-color:var(--accent)}
+  #msg{margin-top:14px;display:none;padding:12px 14px;border-radius:12px;background:#3a1522;color:#fecdd3;border:1px solid #7f1d3a}
+  #install{display:none;width:100%;margin-top:14px}
+  .history{margin-top:22px;color:var(--muted);font-size:14px}
+  .history a{color:var(--muted);display:block;padding:6px 0;word-break:break-all}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px;line-height:1.6}
+  @media(max-width:520px){.row{flex-direction:column}button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎬 <span class="grad">Video Downloader</span></h1>
+  <p class="sub">Video link එක paste කරන්න → quality එක තෝරන්න → download කරන්න</p>
+  <div class="platforms">
+    <span class="chip" data-p="YouTube">▶ YouTube</span>
+    <span class="chip" data-p="Facebook">f Facebook</span>
+    <span class="chip" data-p="TikTok">♪ TikTok</span>
+    <span class="chip" data-p="Instagram">◎ Instagram</span>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…  /  tiktok.com/…  /  instagram.com/reel/…" autocomplete="off">
+      <button class="ghost" id="paste" type="button">📋 Paste</button>
+    </div>
+    <label class="rights">
+      <input type="checkbox" id="rights">
+      <span>මට අයිතිය හෝ අවසරය තියෙන video එකක් පමණක් download කරන බවට මම එකඟ වෙමි. (I will only download videos I own or have permission to download.)</span>
+    </label>
+    <div class="row" style="margin-top:14px">
+      <button id="go" type="button">🔍 Video එක බලන්න / Get Video</button>
+    </div>
+    <button id="install" class="ghost" type="button">📱 Mobile App එක install කරන්න</button>
+    <div id="msg" role="alert"></div>
+
+    <div id="result">
+      <img id="thumb" alt="">
+      <h2 id="title"></h2>
+      <p id="meta"></p>
+      <div class="qualities" id="qualities"></div>
+    </div>
+  </div>
+
+  <div class="history" id="history"></div>
+
+  <footer>
+    Public videos පමණයි — private / login ඕනේ videos වැඩ කරන්නේ නෑ.<br>
+    Quality එක video එකේ original quality එකට වඩා වැඩි වෙන්නේ නෑ.
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = localStorage.getItem('apiBase') || ''; // same origin by default
+let currentUrl = '';
+
+function platformOf(u){
+  u = u.toLowerCase();
+  if(u.includes('youtu')) return 'YouTube';
+  if(u.includes('facebook') || u.includes('fb.watch')) return 'Facebook';
+  if(u.includes('tiktok')) return 'TikTok';
+  if(u.includes('instagram')) return 'Instagram';
+  return '';
+}
+function markPlatform(){
+  const p = platformOf($('url').value);
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.p === p));
+}
+$('url').addEventListener('input', markPlatform);
+
+$('paste').onclick = async () => {
+  try { $('url').value = await navigator.clipboard.readText(); markPlatform(); }
+  catch { $('url').focus(); showMsg('Clipboard එක කියවන්න බැරි වුණා — link එක අතින් paste කරන්න.'); }
+};
+
+function showMsg(t){ const m=$('msg'); m.textContent=t; m.style.display=t?'block':'none'; }
+function fmtDuration(s){ if(!s) return ''; const m=Math.floor(s/60), r=s%60; return `${m}:${String(r).padStart(2,'0')}`; }
+
+function saveHistory(url, title){
+  const h = JSON.parse(localStorage.getItem('history') || '[]').filter(x => x.url !== url);
+  h.unshift({url, title}); localStorage.setItem('history', JSON.stringify(h.slice(0,8))); renderHistory();
+}
+function renderHistory(){
+  const h = JSON.parse(localStorage.getItem('history') || '[]');
+  $('history').innerHTML = h.length ? '<b>මෑතකදී / Recent</b>' + h.map(x =>
+    `<a href="#" data-url="${encodeURIComponent(x.url)}">${x.title || x.url}</a>`).join('') : '';
+  $('history').querySelectorAll('a').forEach(a => a.onclick = e => {
+    e.preventDefault(); $('url').value = decodeURIComponent(a.dataset.url); markPlatform(); window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+renderHistory();
+
+$('go').onclick = async () => {
+  const url = $('url').value.trim();
+  showMsg(''); $('result').style.display = 'none';
+  if(!url) return showMsg('මුලින්ම video link එක paste කරන්න.');
+  if(!platformOf(url)) return showMsg('YouTube, Facebook, TikTok හෝ Instagram link එකක් දාන්න.');
+  if(!$('rights').checked) return showMsg('ඉදිරියට යන්න අයිතිය පිළිබඳ කොටුව tick කරන්න.');
+  currentUrl = url;
+  $('go').disabled = true; $('go').textContent = '⏳ බලමින්…';
+  try{
+    const res = await fetch(API + '/api/info', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
+    const data = await res.json().catch(() => ({}));
+    if(!res.ok) throw new Error(data.detail || 'Video එක කියවන්න බැරි වුණා.');
+    $('thumb').src = data.thumbnail || '';
+    $('thumb').style.display = data.thumbnail ? 'block' : 'none';
+    $('title').textContent = data.title;
+    $('meta').textContent = [data.platform, fmtDuration(data.duration_seconds)].filter(Boolean).join(' · ');
+    const box = $('qualities'); box.innerHTML = '';
+    const addBtn = (label, sub, quality) => {
+      const a = document.createElement('a');
+      a.className = 'q';
+      a.href = `${API}/api/download?url=${encodeURIComponent(currentUrl)}&quality=${quality}`;
+      a.innerHTML = `<b>${label}</b><span>${sub}</span>`;
+      box.appendChild(a);
+    };
+    (data.qualities || []).forEach(q => addBtn(q.label, 'MP4 · Download', q.height));
+    addBtn('Audio', 'MP3 · Download', 'audio');
+    $('result').style.display = 'block';
+    saveHistory(url, data.title);
+  }catch(e){ showMsg(e.message); }
+  finally{ $('go').disabled = false; $('go').textContent = '🔍 Video එක බලන්න / Get Video'; }
+};
+$('url').addEventListener('keydown', e => { if(e.key === 'Enter') $('go').click(); });
+
+// Share-target / deep link: ?url=... or ?text=...
+const params = new URLSearchParams(location.search);
+const shared = params.get('url') || (params.get('text') || '').match(/https?:\/\/\S+/)?.[0];
+if(shared){ $('url').value = shared; markPlatform(); }
+
+// PWA install (mobile app)
+let deferredInstall;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('install').style.display = 'block'; });
+$('install').onclick = async () => { if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; $('install').style.display='none'; } };
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

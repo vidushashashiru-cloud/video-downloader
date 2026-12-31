@@ -1,0 +1,1 @@
+{"functions":{"api/*.py":{"maxDuration":60,"memory":1024}},"headers":[{"headers":[{"key":"Cache-Control","value":"no-cache"}],"source":"/sw.js"}]}

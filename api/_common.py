@@ -1,0 +1,101 @@
+"""Shared helpers for the Vercel serverless API.
+
+Public videos only. Only download content you own or have permission for.
+"""
+import json
+import shutil
+from urllib.parse import urlparse
+
+import yt_dlp
+
+ALLOWED_HOSTS = {
+    "youtube.com", "youtu.be", "youtube-nocookie.com",
+    "facebook.com", "fb.watch", "fb.com",
+    "tiktok.com",
+    "instagram.com",
+}
+QUALITY_HEIGHTS = [144, 240, 360, 480, 720, 1080, 1440, 2160]
+MAX_DURATION = 7200
+
+
+class ApiError(Exception):
+    def __init__(self, status, message):
+        self.status = status
+        self.message = message
+
+
+def validate_url(url):
+    url = (url or "").strip()
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower().removeprefix("www.").removeprefix("m.")
+    if parsed.scheme not in ("http", "https") or not host:
+        raise ApiError(400, "Please paste a valid video link.")
+    if not any(host == h or host.endswith("." + h) for h in ALLOWED_HOSTS):
+        raise ApiError(400, "Use a YouTube, Facebook, TikTok or Instagram link.")
+    return url
+
+
+def platform_of(url):
+    host = (urlparse(url).hostname or "").lower()
+    if "youtu" in host:
+        return "YouTube"
+    if "facebook" in host or "fb." in host:
+        return "Facebook"
+    if "tiktok" in host:
+        return "TikTok"
+    return "Instagram"
+
+
+def _opts(**extra):
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "socket_timeout": 20,
+        "retries": 2,
+    }
+    # YouTube needs a JS runtime for full format lists when one is available.
+    for runtime in ("deno", "node"):
+        if shutil.which(runtime):
+            opts["js_runtimes"] = {runtime: {}}
+            break
+    opts.update(extra)
+    return opts
+
+
+def extract(url, download=False, **extra):
+    """Extract info; fall back to the android_vr client for YouTube bot checks."""
+    try:
+        with yt_dlp.YoutubeDL(_opts(**extra)) as ydl:
+            return ydl.extract_info(url, download=download)
+    except yt_dlp.utils.DownloadError:
+        if platform_of(url) != "YouTube":
+            raise
+        fallback = dict(extra)
+        fallback["extractor_args"] = {"youtube": {"player_client": ["android_vr"]}}
+        with yt_dlp.YoutubeDL(_opts(**fallback)) as ydl:
+            return ydl.extract_info(url, download=download)
+
+
+def send_json(handler, status, payload):
+    body = json.dumps(payload).encode()
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Access-Control-Allow-Origin", "*")
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def qualities_of(data):
+    heights = sorted({
+        f["height"] for f in data.get("formats", [])
+        if f.get("height") and f.get("vcodec") not in (None, "none")
+    })
+    out = []
+    for h in QUALITY_HEIGHTS:
+        if heights and h <= max(heights):
+            actual = max(x for x in heights if x <= h)
+            if not out or out[-1]["height"] != actual:
+                out.append({"height": actual, "label": f"{actual}p"})
+    return out

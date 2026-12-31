@@ -72,3 +72,17 @@ TikTok වැඩ කරනවා test කරලා තියෙනවා. YouTub
 එක තමන්ගේ computer/VPS එකේ run කරන්න, නැත්නම් (2) තමන්ගේ browser එකෙන්
 export කරපු cookies.txt එක base64 කරලා Vercel env var `COOKIES_B64` එකට
 දාන්න (cookies කාටවත් share කරන්න එපා).
+
+## Mobile app: local-first
+
+Mobile app එක default **Auto** mode එකේ වැඩ කරන්නේ phone එකෙන්මයි
+(local extraction, phone එකේ connection එකෙන්) — server එකක් ඕනේ නෑ.
+Local එකෙන් බැරි වුණොත්, නැත්නම් audio+video merge කරන්න ඕනේ quality
+එකක් තේරුවොත් විතරක් cloud server එකට (Vercel) සම්බන්ද වෙනවා.
+Mode එක Auto / 📱 Local / ☁️ Cloud විදිහට මාරු කරන්න පුළුවන්.
+
+**Local server mode:** app එකේ 📡 toggle එක on කළාම phone එක Wi-Fi
+network එකේ server එකක් වෙනවා (`http://<phone-ip>:8765`) — PC එකෙන් /
+වෙන phone එකකින් ඒ address එකට ගිහින් `/api/info`, `/api/download`
+use කරන්න පුළුවන්. මේකට EAS/dev build එක ඕනේ (Expo Go එකේ native
+module එක නෑ, ඒත් app එකේ local download වැඩ කරනවා).

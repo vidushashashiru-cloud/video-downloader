@@ -1,4 +1,2 @@
-yt-dlp[default]>=2025.1.1
+yt-dlp[default,curl-cffi,deno]>=2025.1.1
 imageio-ffmpeg>=0.5.1
-deno>=2.0
-curl-cffi>=0.10

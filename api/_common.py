@@ -106,14 +106,22 @@ def send_json(handler, status, payload):
 
 
 def qualities_of(data):
-    heights = sorted({
-        f["height"] for f in data.get("formats", [])
-        if f.get("height") and f.get("vcodec") not in (None, "none")
-    })
+    sides = set()
+    for f in data.get("formats", []):
+        if f.get("vcodec") in (None, "none"):
+            continue
+        w, h = f.get("width"), f.get("height")
+        if w and h:
+            sides.add(min(w, h))
+        elif h:
+            sides.add(h)
+    sides = sorted(sides)
     out = []
-    for h in QUALITY_HEIGHTS:
-        if heights and h <= max(heights):
-            actual = max(x for x in heights if x <= h)
+    for cap in QUALITY_HEIGHTS:
+        if sides and cap <= max(sides):
+            actual = max(x for x in sides if x <= cap)
             if not out or out[-1]["height"] != actual:
                 out.append({"height": actual, "label": f"{actual}p"})
+    if not out and sides:
+        out = [{"height": sides[-1], "label": f"{sides[-1]}p"}]
     return out

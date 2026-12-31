@@ -123,7 +123,8 @@ def info(body: InfoRequest, request: Request):
         raise HTTPException(422, "This video is too long to download here (max 2 hours).")
 
     heights = sorted({
-        f["height"] for f in data.get("formats", [])
+        min(f["width"], f["height"]) if f.get("width") else f["height"]
+        for f in data.get("formats", [])
         if f.get("height") and f.get("vcodec") not in (None, "none")
     })
     qualities = []
@@ -154,7 +155,7 @@ def download(
 ):
     rate_limit(request, "download", 10)
     url = validate_url(url)
-    if quality != "audio" and quality not in {str(h) for h in QUALITY_HEIGHTS} and quality != "best":
+    if quality not in ("audio", "best") and not (quality.isdigit() and 144 <= int(quality) <= 2160):
         raise HTTPException(400, "Invalid quality.")
 
     tmp = Path(tempfile.mkdtemp(prefix="vd-"))
@@ -167,11 +168,7 @@ def download(
         }]
         merge_format = None
     else:
-        cap = "" if quality == "best" else f"[height<={quality}]"
-        fmt = (
-            f"bestvideo{cap}[ext=mp4]+bestaudio[ext=m4a]"
-            f"/bestvideo{cap}+bestaudio/best{cap}/best"
-        )
+        fmt = "bestvideo*+bestaudio/best"
         postprocessors = []
         merge_format = "mp4"
 
@@ -180,6 +177,7 @@ def download(
             url,
             download=True,
             format=fmt,
+            format_sort=[] if quality in ("audio", "best") else [f"res:{quality}"],
             outtmpl=str(tmp / "%(title).80s.%(ext)s"),
             merge_output_format=merge_format,
             postprocessors=postprocessors,

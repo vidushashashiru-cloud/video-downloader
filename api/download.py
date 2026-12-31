@@ -29,7 +29,7 @@ class handler(BaseHTTPRequestHandler):
             params = parse_qs(urlparse(self.path).query)
             url = validate_url((params.get("url") or [""])[0])
             quality = (params.get("quality") or ["720"])[0]
-            if quality != "audio" and quality != "best" and quality not in {str(h) for h in QUALITY_HEIGHTS}:
+            if quality not in ("audio", "best") and not (quality.isdigit() and 144 <= int(quality) <= 2160):
                 raise ApiError(400, "Invalid quality.")
 
             tmp = Path(tempfile.mkdtemp(prefix="vd-"))
@@ -43,16 +43,13 @@ class handler(BaseHTTPRequestHandler):
                 }] if ffmpeg else []
                 merge = None
             else:
-                cap = "" if quality == "best" else f"[height<={quality}]"
-                fmt = (
-                    f"bestvideo{cap}[ext=mp4]+bestaudio[ext=m4a]"
-                    f"/bestvideo{cap}+bestaudio/best{cap}/best"
-                )
+                fmt = "bestvideo*+bestaudio/best"
                 postprocessors = []
                 merge = "mp4" if ffmpeg else None
 
             extra = dict(
                 format=fmt,
+                format_sort=[] if quality in ("audio", "best") else [f"res:{quality}"],
                 outtmpl=str(tmp / "%(title).80s.%(ext)s"),
                 merge_output_format=merge,
                 postprocessors=postprocessors,

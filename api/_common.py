@@ -54,11 +54,18 @@ def _opts(**extra):
         "socket_timeout": 20,
         "retries": 2,
     }
-    # YouTube needs a JS runtime for full format lists when one is available.
-    for runtime in ("deno", "node"):
-        if shutil.which(runtime):
-            opts["js_runtimes"] = {runtime: {}}
-            break
+    # YouTube needs a JS runtime for full format lists.
+    deno_bin = shutil.which("deno")
+    if not deno_bin:
+        try:
+            from deno import find_deno_bin
+            deno_bin = find_deno_bin()
+        except Exception:
+            deno_bin = None
+    if deno_bin:
+        opts["js_runtimes"] = {"deno": {"path": deno_bin}}
+    elif shutil.which("node"):
+        opts["js_runtimes"] = {"node": {}}
     opts.update(extra)
     return opts
 
@@ -68,13 +75,19 @@ def extract(url, download=False, **extra):
     try:
         with yt_dlp.YoutubeDL(_opts(**extra)) as ydl:
             return ydl.extract_info(url, download=download)
-    except yt_dlp.utils.DownloadError:
+    except yt_dlp.utils.DownloadError as first_error:
         if platform_of(url) != "YouTube":
             raise
-        fallback = dict(extra)
-        fallback["extractor_args"] = {"youtube": {"player_client": ["android_vr"]}}
-        with yt_dlp.YoutubeDL(_opts(**fallback)) as ydl:
-            return ydl.extract_info(url, download=download)
+        last_error = first_error
+        for client in (["android_vr"], ["tv"], ["mweb"], ["ios"]):
+            fallback = dict(extra)
+            fallback["extractor_args"] = {"youtube": {"player_client": client}}
+            try:
+                with yt_dlp.YoutubeDL(_opts(**fallback)) as ydl:
+                    return ydl.extract_info(url, download=download)
+            except yt_dlp.utils.DownloadError as exc:
+                last_error = exc
+        raise last_error
 
 
 def send_json(handler, status, payload):

@@ -87,9 +87,9 @@ class handler(BaseHTTPRequestHandler):
                 shutil.copyfileobj(fh, self.wfile, length=1024 * 256)
         except ApiError as e:
             send_json(self, e.status, {"detail": e.message})
-        except Exception:
+        except Exception as e:
             try:
-                send_json(self, 500, {"detail": "Download failed. Try a lower quality."})
+                send_json(self, 500, {"detail": "Download failed. Try a lower quality.", "error": str(e)[:200]})
             except Exception:
                 pass
         finally:

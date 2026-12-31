@@ -66,6 +66,11 @@ def _opts(**extra):
         opts["js_runtimes"] = {"deno": {"path": deno_bin}}
     elif shutil.which("node"):
         opts["js_runtimes"] = {"node": {}}
+    try:
+        from yt_dlp.networking.impersonate import ImpersonateTarget
+        opts["impersonate"] = ImpersonateTarget("chrome")
+    except Exception:
+        pass
     opts.update(extra)
     return opts
 

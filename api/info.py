@@ -44,5 +44,5 @@ class handler(BaseHTTPRequestHandler):
             })
         except ApiError as e:
             send_json(self, e.status, {"detail": e.message})
-        except Exception:
-            send_json(self, 500, {"detail": "Something went wrong. Please try again."})
+        except Exception as e:
+            send_json(self, 500, {"detail": "Something went wrong. Please try again.", "error": str(e)[:200]})
